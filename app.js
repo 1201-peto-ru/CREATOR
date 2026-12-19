@@ -3,6 +3,7 @@ const form = document.getElementById("uploadForm");
 const fileInput = document.getElementById("videoFile");
 const titleInput = document.getElementById("videoTitle");
 const descriptionInput = document.getElementById("videoDescription");
+const categoryInput = document.getElementById("videoCategory");
 const scheduleInput = document.getElementById("scheduleDate");
 const scheduleArea = document.getElementById("scheduleArea");
 const previewArea = document.getElementById("videoPreview");
@@ -18,12 +19,14 @@ let videos = [];
 let previewUrl = null;
 
 const MAX_SIZE = 100 * 1024 * 1024;
+
 const allowedTypes = [
   "video/mp4",
   "video/webm",
   "video/quicktime"
 ];
 
+// 投稿方式の選択
 document.querySelectorAll(".mode-card").forEach(button => {
   button.addEventListener("click", () => {
     selectedMode = button.dataset.mode;
@@ -35,24 +38,23 @@ document.querySelectorAll(".mode-card").forEach(button => {
     document.getElementById("modeMessage").textContent =
       selectedMode === "free"
         ? "無料投稿を選択中です。登録なしの投稿方式です。"
-        : "収益化を目指す投稿を選択中です。アカウント登録・収益化機能は準備中です。";
+        : "収益化を目指す投稿は現在準備中です。";
   });
 });
 
+// 公開方法の選択
 document.querySelectorAll('input[name="publishType"]').forEach(radio => {
   radio.addEventListener("change", () => {
-    const scheduled = radio.checked && radio.value === "scheduled";
+    if (!radio.checked) return;
 
-    if (scheduled) {
-      scheduleArea.classList.remove("hidden");
-      scheduleInput.required = true;
-    } else if (radio.checked) {
-      scheduleArea.classList.add("hidden");
-      scheduleInput.required = false;
-    }
+    const scheduled = radio.value === "scheduled";
+
+    scheduleArea.classList.toggle("hidden", !scheduled);
+    scheduleInput.required = scheduled;
   });
 });
 
+// 動画ファイルのプレビュー
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
 
@@ -61,9 +63,10 @@ fileInput.addEventListener("change", () => {
     previewUrl = null;
   }
 
+  previewPlayer.removeAttribute("src");
+
   if (!file) {
     previewArea.classList.add("hidden");
-    previewPlayer.removeAttribute("src");
     return;
   }
 
@@ -86,10 +89,23 @@ fileInput.addEventListener("change", () => {
   previewArea.classList.remove("hidden");
 });
 
+// 投稿内容の確認
 form.addEventListener("submit", event => {
   event.preventDefault();
 
   const file = fileInput.files[0];
+  const title = titleInput.value.trim();
+  const category = categoryInput.value;
+
+  if (!category) {
+    alert("投稿カテゴリーを選択してください。");
+    return;
+  }
+
+  if (!title) {
+    alert("動画タイトルを入力してください。");
+    return;
+  }
 
   if (!file) {
     alert("動画ファイルを選択してください。");
@@ -102,7 +118,7 @@ form.addEventListener("submit", event => {
   }
 
   if (selectedMode === "monetized") {
-    alert("収益化を目指す投稿は現在準備中です。現在は無料投稿の試作機能をご利用ください。");
+    alert("収益化を目指す投稿は現在準備中です。");
     return;
   }
 
@@ -127,46 +143,36 @@ form.addEventListener("submit", event => {
   }
 
   pendingVideo = {
-    title: titleInput.value.trim(),
+    title,
     description: descriptionInput.value.trim(),
+    category,
     file,
     publishType,
     publishDate,
     previewUrl: URL.createObjectURL(file)
   };
 
-  if (!pendingVideo.title) {
-    alert("動画タイトルを入力してください。");
-    return;
-  }
-
   confirmText.textContent =
-    "タイトル：" + pendingVideo.title +
+    "カテゴリー：" + category +
+    "\nタイトル：" + title +
     "\n投稿方式：無料投稿" +
     "\n公開方法：" +
     (publishType === "instant" ? "即時公開" : "予約公開") +
-    (publishDate ? "\n公開日時：" + publishDate.toLocaleString("ja-JP") : "") +
+    (publishDate
+      ? "\n公開日時：" + publishDate.toLocaleString("ja-JP")
+      : "") +
     "\n\n※この試作版では、動画はこのブラウザ内でのみ確認できます。";
 
   modal.classList.remove("hidden");
 });
 
-document.getElementById("cancelButton").addEventListener("click", () => {
-  modal.classList.add("hidden");
-  pendingVideo = null;
-});
-
+// 投稿を確定
 document.getElementById("confirmButton").addEventListener("click", () => {
   if (!pendingVideo) return;
 
   videos.unshift({
     id: Date.now() + Math.random(),
-    title: pendingVideo.title,
-    description: pendingVideo.description,
-    file: pendingVideo.file,
-    previewUrl: pendingVideo.previewUrl,
-    publishType: pendingVideo.publishType,
-    publishDate: pendingVideo.publishDate,
+    ...pendingVideo,
     createdAt: new Date()
   });
 
@@ -174,6 +180,7 @@ document.getElementById("confirmButton").addEventListener("click", () => {
   modal.classList.add("hidden");
 
   form.reset();
+
   previewArea.classList.add("hidden");
   scheduleArea.classList.add("hidden");
   scheduleInput.required = false;
@@ -184,15 +191,28 @@ document.getElementById("confirmButton").addEventListener("click", () => {
   }
 
   renderVideos();
+
   alert("投稿プレビューに追加しました。実際の公開はまだ行われていません。");
 });
 
+// 投稿確認画面から戻る
+document.getElementById("cancelButton").addEventListener("click", () => {
+  modal.classList.add("hidden");
+
+  if (pendingVideo) {
+    URL.revokeObjectURL(pendingVideo.previewUrl);
+    pendingVideo = null;
+  }
+});
+
+// 投稿一覧を表示
 function renderVideos() {
   videoList.innerHTML = "";
   videoCount.textContent = videos.length + "件";
 
   if (videos.length === 0) {
-    videoList.innerHTML = '<p class="empty">まだ投稿はありません。</p>';
+    videoList.innerHTML =
+      '<p class="empty">まだ投稿はありません。</p>';
     return;
   }
 
@@ -200,11 +220,16 @@ function renderVideos() {
     const item = document.createElement("article");
     item.className = "video-item";
 
+    const category = document.createElement("span");
+    category.className = "category-tag";
+    category.textContent = video.category;
+
     const heading = document.createElement("h3");
     heading.textContent = video.title;
 
     const description = document.createElement("p");
-    description.textContent = video.description || "説明はありません。";
+    description.textContent =
+      video.description || "説明はありません。";
 
     const player = document.createElement("video");
     player.src = video.previewUrl;
@@ -234,7 +259,15 @@ function renderVideos() {
       renderVideos();
     });
 
-    item.append(heading, description, player, meta, deleteButton);
+    item.append(
+      category,
+      heading,
+      description,
+      player,
+      meta,
+      deleteButton
+    );
+
     videoList.appendChild(item);
   });
 }
