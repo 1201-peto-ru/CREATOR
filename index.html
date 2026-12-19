@@ -23,18 +23,21 @@
 
     <section class="panel">
       <h2>投稿方法を選択</h2>
+
       <div class="mode-grid">
         <button class="mode-card active" data-mode="free" type="button">
           <span class="mode-tag">FREE</span>
           <strong>無料投稿</strong>
           <small>アカウント登録なしで投稿する</small>
         </button>
+
         <button class="mode-card" data-mode="monetized" type="button">
           <span class="mode-tag">CREATOR</span>
           <strong>収益化を目指す投稿</strong>
           <small>アカウント登録を利用する投稿方式</small>
         </button>
       </div>
+
       <p id="modeMessage" class="notice">無料投稿を選択中です。</p>
     </section>
 
@@ -42,17 +45,42 @@
       <h2>動画情報</h2>
 
       <form id="uploadForm">
+        <label for="videoCategory">投稿カテゴリー</label>
+        <select id="videoCategory" required>
+          <option value="">カテゴリーを選択してください</option>
+          <option value="音楽">音楽</option>
+          <option value="学習">学習</option>
+          <option value="ゲーム">ゲーム</option>
+          <option value="エンタメ">エンタメ</option>
+          <option value="スポーツ">スポーツ</option>
+          <option value="ニュース・社会">ニュース・社会</option>
+          <option value="趣味・日常">趣味・日常</option>
+          <option value="その他">その他</option>
+        </select>
+
         <label for="videoTitle">動画タイトル</label>
-        <input id="videoTitle" type="text" maxlength="100"
-          placeholder="動画のタイトルを入力" required>
+        <input
+          id="videoTitle"
+          type="text"
+          maxlength="100"
+          placeholder="動画のタイトルを入力"
+          required
+        >
 
         <label for="videoDescription">動画の説明</label>
-        <textarea id="videoDescription" maxlength="1000"
-          placeholder="動画の内容を入力"></textarea>
+        <textarea
+          id="videoDescription"
+          maxlength="1000"
+          placeholder="動画の内容を入力"
+        ></textarea>
 
         <label for="videoFile">動画ファイル</label>
-        <input id="videoFile" type="file"
-          accept="video/mp4,video/webm,video/quicktime" required>
+        <input
+          id="videoFile"
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime"
+          required
+        >
         <p class="help">対応形式：MP4 / WebM / MOV・最大100MB</p>
 
         <div id="videoPreview" class="video-preview hidden">
@@ -60,6 +88,7 @@
         </div>
 
         <h2 class="subheading">公開方法</h2>
+
         <div class="publish-options">
           <label class="radio-card">
             <input type="radio" name="publishType" value="instant" checked>
@@ -88,7 +117,9 @@
           <span>投稿する動画について、必要な権利や許可を確認しています。</span>
         </label>
 
-        <button class="primary-button" type="submit">投稿内容を確認する</button>
+        <button class="primary-button" type="submit">
+          投稿内容を確認する
+        </button>
       </form>
     </section>
 
@@ -97,7 +128,9 @@
         <h2>投稿プレビュー</h2>
         <span class="count" id="videoCount">0件</span>
       </div>
+
       <p class="help">この一覧は現在のブラウザ内だけに表示されます。</p>
+
       <div id="videoList" class="video-list">
         <p class="empty">まだ投稿はありません。</p>
       </div>
@@ -108,9 +141,14 @@
     <div class="modal-content">
       <h2>投稿内容の確認</h2>
       <p id="confirmText"></p>
+
       <div class="modal-actions">
-        <button id="cancelButton" class="secondary-button" type="button">戻る</button>
-        <button id="confirmButton" class="primary-button" type="button">投稿する</button>
+        <button id="cancelButton" class="secondary-button" type="button">
+          戻る
+        </button>
+        <button id="confirmButton" class="primary-button" type="button">
+          投稿する
+        </button>
       </div>
     </div>
   </div>
