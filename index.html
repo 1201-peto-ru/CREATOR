@@ -5,126 +5,103 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101010">
-  <title>動画投稿センター</title>
+  <title>CREATORベース</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="header">
-    <a class="logo" href="#">VIDEO<span>SPACE</span></a>
-    <div class="header-right">
-      <span class="status">● 投稿サービス</span>
-    </div>
+    <a href="#" class="logo">CREATOR<span>ベース</span></a>
+    <span class="header-label">動画投稿プラットフォーム</span>
   </header>
 
   <main class="container">
-    <section class="welcome">
-      <p class="eyebrow">VIDEO CREATOR PLATFORM</p>
-      <h1>動画を、自由に投稿しよう。</h1>
-      <p class="description">
-        動画の投稿から公開まで、ここから始められます。
-      </p>
+    <section class="hero">
+      <p class="eyebrow">CREATOR PLATFORM</p>
+      <h1>あなたの作品を、<br>自由に届けよう。</h1>
+      <p>動画を投稿して、世界にあなたの表現を届けましょう。</p>
     </section>
 
-    <section class="mode-section">
+    <section class="panel">
       <h2>投稿方法を選択</h2>
       <div class="mode-grid">
-        <button class="mode-card selected" data-mode="free">
-          <span class="mode-icon">▶</span>
-          <strong>収益なしで投稿</strong>
-          <small>登録不要・無料で動画を投稿</small>
+        <button class="mode-card active" data-mode="free" type="button">
+          <span class="mode-tag">FREE</span>
+          <strong>無料投稿</strong>
+          <small>アカウント登録なしで投稿する</small>
         </button>
-        <button class="mode-card" data-mode="monetized">
-          <span class="mode-icon">￥</span>
-          <strong>収益化して投稿</strong>
-          <small>アカウント登録が必要</small>
+        <button class="mode-card" data-mode="monetized" type="button">
+          <span class="mode-tag">CREATOR</span>
+          <strong>収益化を目指す投稿</strong>
+          <small>アカウント登録を利用する投稿方式</small>
         </button>
       </div>
-      <p id="modeMessage" class="notice">
-        現在は収益なしの投稿を選択しています。
-      </p>
+      <p id="modeMessage" class="notice">無料投稿を選択中です。</p>
     </section>
 
-    <section class="upload-section">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">UPLOAD VIDEO</p>
-          <h2>動画を投稿する</h2>
-        </div>
-      </div>
+    <section class="panel">
+      <h2>動画情報</h2>
 
       <form id="uploadForm">
-        <label class="field-label" for="videoTitle">動画タイトル</label>
-        <input id="videoTitle" type="text"
-          placeholder="動画のタイトルを入力" maxlength="100" required>
+        <label for="videoTitle">動画タイトル</label>
+        <input id="videoTitle" type="text" maxlength="100"
+          placeholder="動画のタイトルを入力" required>
 
-        <label class="field-label" for="videoDescription">説明</label>
-        <textarea id="videoDescription"
-          placeholder="動画の説明を入力" maxlength="2000"></textarea>
+        <label for="videoDescription">動画の説明</label>
+        <textarea id="videoDescription" maxlength="1000"
+          placeholder="動画の内容を入力"></textarea>
 
-        <label class="field-label">動画ファイル</label>
-        <label class="file-area" for="videoFile">
-          <span class="upload-icon">＋</span>
-          <strong>動画を選択</strong>
-          <small id="fileName">MP4・WebMなど</small>
-          <input id="videoFile" type="file"
-            accept="video/mp4,video/webm,video/quicktime" required>
-        </label>
+        <label for="videoFile">動画ファイル</label>
+        <input id="videoFile" type="file"
+          accept="video/mp4,video/webm,video/quicktime" required>
+        <p class="help">対応形式：MP4 / WebM / MOV・最大100MB</p>
 
-        <label class="field-label">公開方法</label>
+        <div id="videoPreview" class="video-preview hidden">
+          <video id="previewPlayer" controls></video>
+        </div>
+
+        <h2 class="subheading">公開方法</h2>
         <div class="publish-options">
-          <label class="publish-option">
-            <input type="radio" name="publishMode"
-              value="instant" checked>
+          <label class="radio-card">
+            <input type="radio" name="publishType" value="instant" checked>
             <span>
               <strong>即時公開</strong>
-              <small>投稿処理完了後に公開</small>
+              <small>投稿後すぐに公開する方式</small>
             </span>
           </label>
-          <label class="publish-option">
-            <input type="radio" name="publishMode"
-              value="scheduled">
+
+          <label class="radio-card">
+            <input type="radio" name="publishType" value="scheduled">
             <span>
               <strong>予約公開</strong>
-              <small>指定した日時に公開</small>
+              <small>指定した日時に公開する方式</small>
             </span>
           </label>
         </div>
 
-        <div id="scheduleArea" class="schedule-area hidden">
-          <label class="field-label" for="publishDate">
-            公開予定日時
-          </label>
-          <input id="publishDate" type="datetime-local">
+        <div id="scheduleArea" class="hidden">
+          <label for="scheduleDate">公開日時</label>
+          <input id="scheduleDate" type="datetime-local">
         </div>
 
         <label class="agreement">
-          <input type="checkbox" id="rightsCheck" required>
-          <span>
-            投稿する動画について、必要な権利や許可を確認しています。
-          </span>
+          <input id="rightsCheck" type="checkbox" required>
+          <span>投稿する動画について、必要な権利や許可を確認しています。</span>
         </label>
 
-        <button class="submit-button" type="submit">
-          投稿内容を確認する
-        </button>
+        <button class="primary-button" type="submit">投稿内容を確認する</button>
       </form>
     </section>
 
-    <section class="videos-section">
+    <section class="panel">
       <div class="section-heading">
-        <div>
-          <p class="eyebrow">MY VIDEOS</p>
-          <h2>この端末での投稿プレビュー</h2>
-        </div>
+        <h2>投稿プレビュー</h2>
+        <span class="count" id="videoCount">0件</span>
       </div>
+      <p class="help">この一覧は現在のブラウザ内だけに表示されます。</p>
       <div id="videoList" class="video-list">
-        <p class="empty-message">まだ投稿プレビューはありません。</p>
+        <p class="empty">まだ投稿はありません。</p>
       </div>
     </section>
-
-    <p class="footer-note">
-      VIDEO SPACE / Creator Platform
-    </p>
   </main>
 
   <div id="confirmModal" class="modal hidden">
@@ -132,15 +109,16 @@
       <h2>投稿内容の確認</h2>
       <p id="confirmText"></p>
       <div class="modal-actions">
-        <button id="cancelButton" class="secondary-button">
-          戻る
-        </button>
-        <button id="confirmButton" class="submit-button">
-          確定
-        </button>
+        <button id="cancelButton" class="secondary-button" type="button">戻る</button>
+        <button id="confirmButton" class="primary-button" type="button">投稿する</button>
       </div>
     </div>
   </div>
+
+  <footer>
+    <p>CREATORベース</p>
+    <small>あなたの自由な創作活動を応援します。</small>
+  </footer>
 
   <script src="app.js"></script>
 </body>
